@@ -1,0 +1,64 @@
+SOUND ASSET LICENSES (ALL CC0 1.0 UNIVERSAL / PUBLIC DOMAIN)
+============================================================
+
+Every sound file bundled in `sounds/` is released under Creative Commons Zero
+(CC0 1.0 Universal - https://creativecommons.org/publicdomain/zero/1.0/) or
+synthesized procedurally from scratch in code (CC0 1.0 Public Domain Dedication).
+You are free to copy, modify, redistribute, and use them commercially without restriction.
+
+- sounds/pop_soft.wav
+  Source: Kenney Interface Sounds (1.0) (original file: drop_003.ogg) by Kenney Vleugels
+  URL: https://kenney.nl/assets/interface-sounds
+  License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+
+- sounds/pop_deep.wav
+  Source: Kenney Interface Sounds (1.0) (original file: bong_001.ogg) by Kenney Vleugels
+  URL: https://kenney.nl/assets/interface-sounds
+  License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+
+- sounds/click_soft.wav
+  Source: Kenney Interface Sounds (1.0) (original file: select_002.ogg) by Kenney Vleugels
+  URL: https://kenney.nl/assets/interface-sounds
+  License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+
+- sounds/click_crisp.wav
+  Source: Kenney UI Audio (original file: click1.ogg) by Kenney Vleugels
+  URL: https://kenney.nl/assets/ui-audio
+  License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+
+- sounds/tick_list.wav
+  Source: Kenney Interface Sounds (1.0) (original file: tick_002.ogg) by Kenney Vleugels
+  URL: https://kenney.nl/assets/interface-sounds
+  License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+
+- sounds/glass_ping.wav
+  Source: Kenney Interface Sounds (1.0) (original file: glass_002.ogg) by Kenney Vleugels
+  URL: https://kenney.nl/assets/interface-sounds
+  License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+
+- sounds/payoff_hit.wav
+  Source: Kenney Interface Sounds (1.0) (original file: confirmation_002.ogg) by Kenney Vleugels
+  URL: https://kenney.nl/assets/interface-sounds
+  License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+
+- sounds/whoosh_soft.wav
+  Source: Procedural filtered-noise + warm air sweep generated in code (original procedural synthesis for clipper-template)
+  URL: https://creativecommons.org/publicdomain/zero/1.0/
+  License: CC0 1.0 Universal (Public Domain Dedication)
+
+- sounds/whoosh_fast.wav
+  Source: Procedural fast whip-air sweep generated in code (original procedural synthesis for clipper-template)
+  URL: https://creativecommons.org/publicdomain/zero/1.0/
+  License: CC0 1.0 Universal (Public Domain Dedication)
+
+- sounds/riser_payoff.wav
+  Source: Procedural upward payoff swell generated in code (original procedural synthesis for clipper-template)
+  URL: https://creativecommons.org/publicdomain/zero/1.0/
+  License: CC0 1.0 Universal (Public Domain Dedication)
+
+MODEL LICENSES
+==============
+- engine/models/face_detection_yunet_2023mar.onnx (downloaded during setup)
+  Source: OpenCV Zoo - YuNet Face Detection
+  URL: https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet
+  License: MIT License

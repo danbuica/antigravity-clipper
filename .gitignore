@@ -1,0 +1,13 @@
+# Clipper Template — Ignored Working & Output Files
+.DS_Store
+__pycache__/
+*.pyc
+engine/.venv/
+engine/hardware.json
+renderer/node_modules/
+renderer/.remotion/
+dist/
+runs/*
+!runs/.gitkeep
+music/*
+!music/.gitkeep

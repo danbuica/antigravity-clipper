@@ -1,0 +1,26 @@
+{
+  "name": "clipper-template-renderer",
+  "version": "1.0.0",
+  "description": "30fps 9:16 Vertical Shorts Design System & Template Renderer",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@remotion/bundler": "4.0.533",
+    "@remotion/cli": "4.0.533",
+    "@remotion/google-fonts": "4.0.533",
+    "@remotion/renderer": "4.0.533",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.533"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "19.2.7",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "dev": "remotion studio",
+    "typecheck": "tsc --noEmit"
+  }
+}

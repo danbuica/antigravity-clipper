@@ -1,0 +1,62 @@
+{
+  "click_crisp": {
+    "file": "click_crisp.wav",
+    "duration": 0.0667,
+    "peak_at": 0.0193,
+    "trim_db": 0.0
+  },
+  "click_soft": {
+    "file": "click_soft.wav",
+    "duration": 0.0433,
+    "peak_at": 0.0029,
+    "trim_db": 0.0
+  },
+  "glass_ping": {
+    "file": "glass_ping.wav",
+    "duration": 0.1112,
+    "peak_at": 0.0031,
+    "trim_db": 0.0
+  },
+  "payoff_hit": {
+    "file": "payoff_hit.wav",
+    "duration": 0.527,
+    "peak_at": 0.0032,
+    "trim_db": 0.0
+  },
+  "pop_deep": {
+    "file": "pop_deep.wav",
+    "duration": 0.1228,
+    "peak_at": 0.0059,
+    "trim_db": 0.0
+  },
+  "pop_soft": {
+    "file": "pop_soft.wav",
+    "duration": 0.108,
+    "peak_at": 0.0032,
+    "trim_db": 0.0
+  },
+  "riser_payoff": {
+    "file": "riser_payoff.wav",
+    "duration": 0.5091,
+    "peak_at": 0.1773,
+    "trim_db": 0.0
+  },
+  "tick_list": {
+    "file": "tick_list.wav",
+    "duration": 0.0232,
+    "peak_at": 0.0026,
+    "trim_db": 0.0
+  },
+  "whoosh_fast": {
+    "file": "whoosh_fast.wav",
+    "duration": 0.1584,
+    "peak_at": 0.0598,
+    "trim_db": 0.0
+  },
+  "whoosh_soft": {
+    "file": "whoosh_soft.wav",
+    "duration": 0.2461,
+    "peak_at": 0.091,
+    "trim_db": 0.0
+  }
+}
