@@ -573,3 +573,197 @@ export const EditorialIcon: React.FC<{
     </svg>
   );
 };
+
+type NormRect = { x0: number; y0: number; x1: number; y1: number };
+
+const CoverRegionVideo: React.FC<{
+  videoSrc: string;
+  srcAR: number;
+  boxW: number;
+  boxH: number;
+  rect: NormRect;
+  fitMode?: "cover" | "contain";
+}> = ({ videoSrc, srcAR, boxW, boxH, rect, fitMode = "cover" }) => {
+  const iw = Math.max(0.05, rect.x1 - rect.x0);
+  const ih = Math.max(0.05, rect.y1 - rect.y0);
+  const regAR = (iw * srcAR) / ih;
+  const boxAR = boxW / Math.max(1, boxH);
+
+  let cropW = iw;
+  let cropH = ih;
+  if (fitMode === "cover") {
+    if (regAR > boxAR) {
+      cropH = ih;
+      cropW = (ih * boxAR) / srcAR;
+    } else {
+      cropW = iw;
+      cropH = (iw * srcAR) / boxAR;
+    }
+  }
+  const vx0 = (rect.x0 + rect.x1) * 0.5 - cropW * 0.5;
+  const vy0 = (rect.y0 + rect.y1) * 0.5 - cropH * 0.5;
+  const vw = boxW / cropW;
+  const vh = boxH / cropH;
+
+  return (
+    <div style={{ position: "relative", width: boxW, height: boxH, overflow: "hidden" }}>
+      <OffthreadVideo
+        src={staticFile(videoSrc)}
+        muted
+        style={{
+          position: "absolute",
+          left: -vx0 * vw,
+          top: -vy0 * vh,
+          width: vw,
+          height: vh,
+        }}
+      />
+    </div>
+  );
+};
+
+/**
+ * Built-in Studio-mode Multi-Cam Stream Visual (`"custom_visual": "dual_cam_stream"`).
+ * Extracts two small side/corner webcams (`left_cam` & `right_cam`) into a crisp `1080x620` side-by-side
+ * top reaction header and frames the un-duplicated center gameplay/content (`game_box`) large below!
+ */
+export const DualCamStreamVisual: React.FC<CustomVisualProps> = ({
+  t,
+  frame,
+  videoSrc = "",
+  framing,
+  accentKeywords = [],
+  words = [],
+  data = {},
+}) => {
+  const { durationInFrames } = useVideoConfig();
+  const srcAR = framing?.src_ar ?? 16 / 9;
+  const rawLeft = (data.left_cam as NormRect | undefined) ?? { x0: 0.0, y0: 0.36, x1: 0.15, y1: 0.70 };
+  const rawRight = (data.right_cam as NormRect | undefined) ?? { x0: 0.85, y0: 0.36, x1: 1.0, y1: 0.70 };
+  const rawGame = (data.game_box as NormRect | undefined) ?? { x0: 0.15, y0: 0.0, x1: 0.85, y1: 1.0 };
+  const topH = typeof data.top_h === "number" ? data.top_h : 620;
+
+  const chunks = React.useMemo(() => buildEditorialCapChunks(words), [words]);
+  const curCap = chunks.find((c) => t >= c.s - 0.04 && t < c.e);
+  const kwSet = React.useMemo(() => new Set(accentKeywords.map((k) => k.toLowerCase())), [accentKeywords]);
+  const pct = Math.min(100, Math.max(0, (frame / Math.max(1, durationInFrames - 1)) * 100));
+
+  const gameIW = Math.max(0.15, rawGame.x1 - rawGame.x0);
+  const gameIH = Math.max(0.15, rawGame.y1 - rawGame.y0);
+  const gameAR = (gameIW * srcAR) / gameIH;
+  const maxCardW = 1048;
+  const maxCardH = Math.min(960, 1920 - topH - 290);
+  let cardW = maxCardW;
+  let cardH = Math.round(cardW / gameAR);
+  if (cardH > maxCardH) {
+    cardH = maxCardH;
+    cardW = Math.round(cardH * gameAR);
+  }
+  const cardTop = topH + 74 + Math.max(0, Math.round((1920 - (topH + 74) - 210 - cardH) * 0.42));
+
+  return (
+    <AbsoluteFill style={{ background: "#090B10", fontFamily: FONTS.display, overflow: "hidden" }}>
+      {/* Top Progress Line */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 6, background: "rgba(255,255,255,0.14)", zIndex: 45 }}>
+        <div style={{ width: `${pct}%`, height: "100%", background: "#FACC15" }} />
+      </div>
+
+      {/* Top Side-by-Side Dual Reaction Webcams (`538px` + `4px` divider + `538px`) */}
+      <div style={{ position: "absolute", left: 0, top: 0, width: 538, height: topH, overflow: "hidden", zIndex: 20 }}>
+        <CoverRegionVideo videoSrc={videoSrc} srcAR={srcAR} boxW={538} boxH={topH} rect={rawLeft} />
+      </div>
+      <div style={{ position: "absolute", left: 538, top: 0, width: 4, height: topH, background: "rgba(255,255,255,0.22)", zIndex: 22 }} />
+      <div style={{ position: "absolute", left: 542, top: 0, width: 538, height: topH, overflow: "hidden", zIndex: 20 }}>
+        <CoverRegionVideo videoSrc={videoSrc} srcAR={srcAR} boxW={538} boxH={topH} rect={rawRight} />
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: topH, height: 3, background: "rgba(255,255,255,0.20)", zIndex: 23 }} />
+
+      {/* Lower Gameplay Stage with Soft Blurred Ambient Backdrop + Large Un-Duplicated Center Gameplay Card */}
+      <div style={{ position: "absolute", left: 0, top: topH + 3, width: 1080, height: 1920 - topH - 3, overflow: "hidden", zIndex: 10 }}>
+        <OffthreadVideo
+          src={staticFile(videoSrc)}
+          muted
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            transform: "scale(1.24)",
+            filter: "blur(42px) brightness(0.36) saturate(1.22)",
+          }}
+        />
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
+          left: Math.round((1080 - cardW) / 2),
+          top: cardTop,
+          width: cardW,
+          height: cardH,
+          borderRadius: 28,
+          overflow: "hidden",
+          border: "1.5px solid rgba(255, 255, 255, 0.20)",
+          boxShadow: "0 28px 68px rgba(0, 0, 0, 0.68)",
+          background: "#0B0D12",
+          zIndex: 16,
+        }}
+      >
+        <CoverRegionVideo videoSrc={videoSrc} srcAR={srcAR} boxW={cardW} boxH={cardH} rect={rawGame} fitMode="contain" />
+      </div>
+
+      {/* High-Contrast Seam Caption Pill */}
+      {curCap ? (
+        <div
+          style={{
+            position: "absolute",
+            left: 36,
+            right: 36,
+            top: topH,
+            transform: "translateY(-50%)",
+            display: "flex",
+            justifyContent: "center",
+            zIndex: 35,
+          }}
+        >
+          <div
+            style={{
+              padding: "15px 38px",
+              borderRadius: 999,
+              background: "rgba(11, 13, 18, 0.95)",
+              border: "1.5px solid rgba(255, 255, 255, 0.16)",
+              boxShadow: "0 18px 42px rgba(0, 0, 0, 0.58)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexWrap: "wrap",
+              gap: "8px 18px",
+            }}
+          >
+            {curCap.words.map((w, idx) => {
+              const nextS = curCap.words[idx + 1]?.s ?? curCap.e;
+              const isAct = t >= w.s - 0.03 && t < nextS;
+              const isKw = kwSet.has(cleanTok(w.w));
+              const txt = w.w.replace(/[.,;:]$/, "").toUpperCase();
+              return (
+                <span
+                  key={idx}
+                  style={{
+                    fontFamily: FONTS.display,
+                    fontSize: 52,
+                    fontWeight: 800,
+                    letterSpacing: "-0.015em",
+                    color: isAct ? "#FACC15" : isKw ? "#FEF08A" : "#FFFFFF",
+                    transform: isAct ? "scale(1.06)" : "scale(1)",
+                    display: "inline-block",
+                  }}
+                >
+                  {txt}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+    </AbsoluteFill>
+  );
+};

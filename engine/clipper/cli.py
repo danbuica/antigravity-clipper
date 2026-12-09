@@ -425,6 +425,7 @@ def _prepare_clip_jobs(run_dir: Path, only_idx: int = 0) -> tuple[dict, dict, di
             segments=local_segs,
             punch_scale=punch_sc,
             is_edited_source=(meta.get("kind") == "youtube"),
+            keep_pauses=bool(c.get("keep_pauses", False)),
         )
         pub_dir = work / "_public"
         pub_dir.mkdir(parents=True, exist_ok=True)

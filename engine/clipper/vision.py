@@ -211,12 +211,15 @@ def build_watch_proxies(
     chunks_out: list[dict] = []
 
     if meta["kind"] == "youtube" and src_watch_mp4 is not None and src_watch_mp4.exists():
-        if n_chunks == 1:
+        if n_chunks == 1 and src_watch_mp4.stat().st_size <= 16 * 1024 * 1024:
             dst = watch_dir / f"watch_01_00m00s_{_fmt_tag_mmss(dur)}.mp4"
             if not dst.exists():
                 shutil.copy2(src_watch_mp4, dst)
             return [{"path": dst, "offset_s": 0.0, "end_s": round(dur, 2)}]
-        for idx in range(n_chunks):
+
+        from concurrent.futures import ThreadPoolExecutor
+
+        def _make_yt_chunk(idx: int) -> dict:
             c_s = round(idx * chunk_sec, 2)
             c_e = round(min(dur, (idx + 1) * chunk_sec), 2)
             dst = watch_dir / f"watch_{idx + 1:02d}_{_fmt_tag_mmss(c_s)}_{_fmt_tag_mmss(c_e)}.mp4"
@@ -225,15 +228,19 @@ def build_watch_proxies(
                     [
                         ff, "-v", "error", "-y",
                         "-ss", f"{c_s:.2f}", "-to", f"{c_e:.2f}", "-i", str(src_watch_mp4),
-                        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "28", "-r", "4",
+                        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "30",
+                        "-maxrate", "165k", "-bufsize", "330k", "-r", "3",
                         "-vf", "scale=640:360:force_original_aspect_ratio=decrease,pad=640:360:(ow-iw)/2:(oh-ih)/2,format=yuv420p",
-                        "-c:a", "aac", "-ac", "1", "-ar", "24000", "-b:a", "40k",
+                        "-c:a", "aac", "-ac", "1", "-ar", "24000", "-b:a", "32k",
                         "-movflags", "+faststart",
                         str(dst),
                     ],
                     check=True,
                 )
-            chunks_out.append({"path": dst, "offset_s": c_s, "end_s": c_e})
+            return {"path": dst, "offset_s": c_s, "end_s": c_e}
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            chunks_out = list(pool.map(_make_yt_chunk, range(n_chunks)))
         return chunks_out
 
     if meta["kind"] == "multitrack":

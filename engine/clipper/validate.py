@@ -464,6 +464,7 @@ def validate_and_compile_clip_spec(
         "payoffCallback": str(raw_clip.get("payoff_callback", "")).strip(),
         "payoffAt": payoff_at,
         "customVisual": str(raw_clip.get("custom_visual", "")).strip(),
+        "customData": raw_clip.get("custom_data") if isinstance(raw_clip.get("custom_data"), dict) else {},
         "sfxBeats": compiled_sfx_beats,
         "previewTimes": raw_prev_times,
         "accentKeywords": sorted(accent_Set),

@@ -69,6 +69,7 @@ export type ClipCompProps = {
   payoffCallback?: string;
   payoffAt: number;
   customVisual?: string;
+  customData?: Record<string, unknown>;
   accentKeywords: string[];
   words: WordItem[];
   subSegs: SubSeg[];
@@ -410,6 +411,7 @@ export const ClipComp: React.FC<ClipCompProps> = (p) => {
               words={p.words ?? []}
               theme={theme}
               intensity={intensity}
+              data={p.customData}
             />
           );
         })()

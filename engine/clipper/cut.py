@@ -228,6 +228,7 @@ def tighten_words_and_build_cuts(
     kept_breath_s: float = 0.09,
     punch_scale: float = 1.038,
     is_edited_source: bool = False,
+    keep_pauses: bool = False,
 ) -> tuple[list[dict], list[dict]]:
     """Builds ultra-snappy, consonant-safe sub-segments (auto-cutting retakes, fillers & pauses > 0.20s).
 
@@ -254,7 +255,7 @@ def tighten_words_and_build_cuts(
 
     for r_s, r_e, is_co in ranges:
         w_in = [w for w in words if float(w["e"]) > r_s + 0.02 and float(w["s"]) < r_e - 0.02]
-        if not w_in:
+        if not w_in or keep_pauses:
             n_frames = max(15, int(round(max(0.5, r_e - r_s) * 30.0)))
             dur = n_frames / 30.0
             sub_segs.append({
@@ -266,6 +267,17 @@ def tighten_words_and_build_cuts(
                 "punch": 1.0 if punch_toggle % 2 == 0 else punch_scale,
                 "is_cold_open": is_co,
             })
+            shift = out_cursor - r_s
+            for w in w_in:
+                ws = max(out_cursor, float(w["s"]) + shift)
+                we = min(out_cursor + dur, float(w["e"]) + shift)
+                if we > ws + 0.01:
+                    clip_words.append({
+                        "w": w["w"],
+                        "s": round(ws, 3),
+                        "e": round(we, 3),
+                        "orig_s": round(float(w["s"]), 3),
+                    })
             out_cursor += dur
             punch_toggle += 1
             continue

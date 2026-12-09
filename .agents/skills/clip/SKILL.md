@@ -29,7 +29,8 @@ uv run --project engine clipper analyze "<file-path-or-youtube-url>" --mode <lit
 - If `[CLIPPER NOTICE]` prints (private, age-restricted, or blocked YouTube video), stop and tell the user plainly to run `/clip` on a local `.mp4` file instead.
 - Read `DIGEST` (`runs/<run>/digest.md`). On long videos/streams (`> 25 min`), `digest.md` surfaces **`## Top Viral Peak Windows (Fast Stream Highlights)`** (`±45s` around the top 8 YouTube Most-Replayed / Audio Hype peaks) right at the top — review those first, and **skip any peak containing TOS-violating voice-chat trolls or slurs** so every Short is safe to post on TikTok, Reels, and YouTube Shorts. You may also inspect `_work/transcript.json` whenever exact word timestamps help.
 - **In `studio` mode:** Watch **all** `.mp4` chunks in `WATCH_VIDEOS` via `read_file` (real moving video + original audio):
-  - Pay attention to vocal delivery, energy, retakes, where the clean speaker camera sits in the `16:9` frame at each cut (full frame, split half, or corner PiP), and what diagrams, metaphors, prompts, or app deliverables are being explained on screen.
+  - If `WATCH_VIDEOS` has **more than 3 chunks** (long videos or multi-hour live streams), fan out batches of `2–3` `.mp4` chunks across parallel subagents so every minute of the full video is genuinely watched in parallel (~2 minutes total) without overflowing a single context window.
+  - Pay attention to vocal delivery, laughter eruptions, physical reactions, retakes, where every speaker webcam sits in the `16:9` frame (full frame, split half, single corner PiP, or dual left/right co-stream cams), and what diagrams, prompts, or game moments happen on screen.
 
 ---
 
@@ -48,8 +49,10 @@ uv run --project engine clipper analyze "<file-path-or-youtube-url>" --mode <lit
   - Re-animate every diagram, meter, architecture tree, prompt, and finished deliverable natively for **mobile-first `9:16` viewing (`1008x1244` stage)**:
     - **Big, glanceable mobile scale:** minimum `27–32px` for secondary mono tags, **`42–64px` bold** for card titles/actions, **`90–152px` extrabold** for hero numbers/timers, and **`48–78px` icons** inside `84–148px` badges.
     - **Visuals > paragraphs:** max **3–5 words per card**, `2–4` large cards on screen at once (or `2x2` big tiles / wide full-width horizontal cards) — **never** cram 3 skinny columns with `<22px` micro-text or 5-paragraph text walls onto a mobile Short. Split dense beats into clean sequential sub-beats timed via `popAt(frame, fps, wordSec)`.
-- **`studio` Mode — Track B (Gaming/Reaction Streams, IRL Action, Sports & Voiceless B-Roll):**
-  - Keep the **real visual footage edge-to-edge** (never cover gameplay, reactions, or B-roll with a white `EditorialBentoShell` diagram!). Direct `shots` in `clips_plan.json` (`"mode": "screen_speaker"` with corner `cam.pip_box` + `"bleed": true` `content_box`, or `"mode": "full"` / `"two_speaker"` at `1.0x` natural framing) with high-contrast dark captions (`carbon_gold` or `obsidian_lime` works great for streams).
+- **`studio` Mode — Track B (Gaming/Reaction Streams, Multi-Cam Co-Streams, IRL Action, Sports & Voiceless B-Roll):**
+  - Keep the **real visual footage** (never cover gameplay, reactions, or B-roll with a white `EditorialBentoShell` diagram!), and set `"keep_pauses": true` on clips where non-speech laughter eruptions, visual punchlines, or minigame timers are part of the payoff so silence tightening never jump-cuts the reaction.
+  - **Dual-webcam co-streams / collab streams:** When two small webcams sit on opposite sides/corners of a `16:9` game or reaction screen, use the built-in `"custom_visual": "dual_cam_stream"` with `"custom_data": { "left_cam": { "x0": ..., "y0": ..., "x1": ..., "y1": ... }, "right_cam": { ... }, "game_box": { ... }, "top_h": 620 }` to stitch both webcams side-by-side at full mobile legibility on top and frame the un-duplicated center gameplay large below.
+  - **Single-webcam or full-room clips:** Direct `shots` in `clips_plan.json` (`"mode": "screen_speaker"` with corner `cam.pip_box` + `"bleed": true` `content_box`, or `"mode": "full"` / `"two_speaker"` at `1.0x` natural framing).
 - **`lite` Mode:**
   - Transcript-first (`0` video tokens — ideal for talking-head, podcasts, interviews, and low/free quota): uses `clips_plan.json` directly with silence/word-boundary cutting, automatic OpenCV face framing, and optional lightweight floating `overlays` (`keyword_pop`, `stat_badge`, `callout_card`, `build_list`, `before_after`, `number_counter`, `cycle_loop`).
 
