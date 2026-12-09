@@ -641,6 +641,19 @@ def track_clip_framing(clip_mp4: Path, clip_duration: float, src_w: int, src_h: 
         ui_vals = [_ui_edge_density(g, rep_face) for g in grays[:: max(1, len(grays) // 4)][:4]]
         med_ui = float(np.median(ui_vals)) if ui_vals else 0.0
 
+        # Microscopic faces (<10.5% of frame height) inside a busy game/UI canvas are either 3D game characters
+        # (e.g., Mario/Luigi) or tiny postage-stamp stream overlays that look blurry/chopped if blown up 6x.
+        if med_fh < 0.105 and med_ui > 0.016:
+            cbox = _compute_scene_content_box(grays, None)
+            shots.append({
+                "start": t0,
+                "end": t1,
+                "mode": "screen_only",
+                "allow_stage": False,
+                "content_box": cbox,
+            })
+            continue
+
         h_g, w_g = grays[0].shape[:2]
         opp_luma_hi = 0.0
         opp_canny = 0.0
@@ -737,6 +750,21 @@ def track_clip_framing(clip_mp4: Path, clip_duration: float, src_w: int, src_h: 
             else:
                 cleaned_shots.append(s)
         shots = cleaned_shots
+
+    # Coalesce consecutive full-frame `screen_only` sub-shots so subtle board brightness shifts don't split one game shot
+    merged_shots: list[dict] = []
+    for s in shots:
+        if (
+            merged_shots
+            and merged_shots[-1]["mode"] == "screen_only"
+            and s["mode"] == "screen_only"
+            and (merged_shots[-1].get("content_box") or {}).get("w", 1.0) >= 0.98
+            and (s.get("content_box") or {}).get("w", 1.0) >= 0.98
+        ):
+            merged_shots[-1]["end"] = s["end"]
+        else:
+            merged_shots.append(s)
+    shots = merged_shots
 
     if not face_track:
         all_f = [r[3][0] for r in records if r[3]]

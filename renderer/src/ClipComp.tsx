@@ -304,7 +304,7 @@ const rectForView = (
     return { x: 0, y: camY, w: W, h: splitY, r: 0, glow: 0, scrOp: 1, stageOp: 0, camOp: 1, capY: seamY, hookTop: 68 };
   }
   if (view === "screen_only") {
-    return { x: 0, y: 0, w: W, h: splitY, r: 0, glow: 0, scrOp: 1, stageOp: 0, camOp: 0, capY: 1520, hookTop: 68 };
+    return { x: 0, y: 0, w: W, h: splitY, r: 0, glow: 0, scrOp: 1, stageOp: 0, camOp: 0, capY: 1310, hookTop: 68 };
   }
   if (view === "two_speaker") {
     return { x: 0, y: 0, w: W, h: 960, r: 0, glow: 0, scrOp: 0, stageOp: 0, camOp: 1, capY: 960, hookTop: 68 };
@@ -415,7 +415,7 @@ export const ClipComp: React.FC<ClipCompProps> = (p) => {
         })()
       ) : (
       <>
-      {/* 0. Clean Ambient Studio Surface (no distracting graph-paper grid behind screen splits) */}
+      {/* 0. Clean Ambient Studio Surface (plus soft blurred video backdrop on `screen_only` so wide games/demos have zero dead black void) */}
       {stageOp + scrOp > 0.01 ? (
         <AbsoluteFill
           style={{
@@ -425,7 +425,21 @@ export const ClipComp: React.FC<ClipCompProps> = (p) => {
                 ? `radial-gradient(circle at 50% 26%, ${theme.accent}16 0%, ${theme.surface_alt} 38%, ${theme.bg} 82%)`
                 : "#08090D",
           }}
-        />
+        >
+          {curView === "screen_only" ? (
+            <OffthreadVideo
+              src={isMultitrack ? screenUrl : vUrl}
+              muted
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                transform: "scale(1.18)",
+                filter: "blur(42px) brightness(0.36) saturate(1.18)",
+              }}
+            />
+          ) : null}
+        </AbsoluteFill>
       ) : null}
 
       {/* 1A. Centered Screen Stage Layer (`screen_speaker` & `screen_only`) */}
@@ -545,8 +559,8 @@ export const ClipComp: React.FC<ClipCompProps> = (p) => {
               );
             }
             const isLight = Boolean(cb.light);
-            const maxW = isLight ? 1024 : 1064;
-            const maxH = isLight ? Math.min(zoneH, 908) : Math.min(zoneH, 944);
+            const maxW = isOnly ? 1048 : isLight ? 1024 : 1064;
+            const maxH = isOnly ? Math.min(zoneH, 940) : isLight ? Math.min(zoneH, 908) : Math.min(zoneH, 944);
             const regAR = (Math.max(0.22, cb.w) * srcAR) / Math.max(0.22, cb.h);
             let winW = maxW;
             let winH = Math.round(maxW / regAR);
@@ -567,11 +581,11 @@ export const ClipComp: React.FC<ClipCompProps> = (p) => {
                   top: zoneTop + Math.round((zoneH - winH) / 2),
                   width: winW,
                   height: winH,
-                  borderRadius: isLight ? 24 : 18,
+                  borderRadius: isOnly ? 26 : isLight ? 24 : 18,
                   overflow: "hidden",
-                  border: isLight ? "1.5px solid rgba(255,255,255,0.16)" : "none",
-                  boxShadow: isLight ? "0 24px 60px rgba(0, 0, 0, 0.62)" : "none",
-                  background: isLight ? "#FFFFFF" : "transparent",
+                  border: isOnly || isLight ? "1.5px solid rgba(255,255,255,0.18)" : "none",
+                  boxShadow: isOnly || isLight ? "0 28px 68px rgba(0, 0, 0, 0.65)" : "none",
+                  background: isOnly ? "#0B0C10" : isLight ? "#FFFFFF" : "transparent",
                 }}
               >
                 <OffthreadVideo
