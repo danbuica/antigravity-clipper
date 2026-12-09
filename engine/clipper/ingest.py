@@ -507,13 +507,16 @@ def fetch_youtube_transcript_fast(url: str, work_dir: Path) -> dict | None:
         dur_ms = int(ev.get("dDurationMs", 2000))
         seg_words: list[dict] = []
         for sg in segs:
-            raw = (sg.get("utf8") or "").replace("\n", " ").strip()
+            raw = re.sub(r"\[[^\]]*\]", " ", (sg.get("utf8") or "")).replace("\n", " ").strip()
             if not raw:
                 continue
             off_ms = int(sg.get("tOffsetMs", 0))
             ws_s = (t0_ms + off_ms) / 1000.0
             for tok in raw.split():
-                w_entry = {"i": idx, "w": tok, "s": round(ws_s, 3), "e": round(ws_s + 0.24, 3)}
+                clean_t = tok.strip(">♪♫ ")
+                if not clean_t or clean_t in {"[", "]", "__"}:
+                    continue
+                w_entry = {"i": idx, "w": clean_t, "s": round(ws_s, 3), "e": round(ws_s + 0.24, 3)}
                 words.append(w_entry)
                 seg_words.append(w_entry)
                 idx += 1

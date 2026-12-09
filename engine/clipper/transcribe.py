@@ -437,6 +437,14 @@ def reconcile_asr_with_reference_transcript(asr_words: list[dict], ref_words: li
         cleaned_asr.append(dict(asr_words[k]))
         k += 1
 
+    cleaned_ref = [
+        w for w in ref_words
+        if _norm(str(w.get("w", ""))) and "[" not in str(w.get("w", "")) and "]" not in str(w.get("w", "")) and ">>" not in str(w.get("w", ""))
+    ]
+    if not cleaned_ref:
+        return cleaned_asr
+    ref_words = cleaned_ref
+
     a_norm = [_norm(w["w"]) for w in cleaned_asr]
     r_norm = [_norm(w["w"]) for w in ref_words]
     sm = SequenceMatcher(None, a_norm, r_norm, autojunk=False)
